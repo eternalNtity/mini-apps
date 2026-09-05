@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax planner - FY 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
+<script id="preset">window.__PRESET={
+  "label":"Blank",
+  "store":"blank",
+  "period":"monthly","months":12,
+  "basic":0,"hra":0,"special":0,"otherpay":0,"otherincome":0,
+  "prevgross":0,"prevtds":0,
+  "rent":0,"city":"metro",
+  "pfbasis":"ceiling","c80c":0,"nps1b":0,"med_self":0,"med_parents":0,"parents":"junior",
+  "homeint":0,"savint":0,"bills":0,"proftax":0,
+  "age":"below60","tdssofar":0,"tdsmonths":0,"payroll":"new",
+  "npsPct":0,"bonus":0,"bonusTime":"thisyear","hike":0
+};</script>
+<style>
+:root{
+  --paper:#e9edf3; --panel:#ffffff; --ink:#14213a; --muted:#5a6b84; --faint:#8996aa;
+  --rule:#d3dae4; --indigo:#2b4c8c; --indigo-deep:#132a45; --gain:#0d7159; --gain-soft:#d6ece4;
+  --warn:#8a5300; --warn-soft:#fdf4e3; --alert:#9c3025; --field:#f4f6f9;
+  --shadow:0 1px 0 rgba(20,33,58,.05), 0 10px 26px -20px rgba(20,33,58,.6);
+  --sans:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1280px;margin:0 auto;padding:26px 20px 70px}
+
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 24px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.masthead h1{font-family:var(--serif);font-weight:500;font-size:28px;margin:0;letter-spacing:-.01em}
+.masthead p{margin:3px 0 0;color:var(--muted);font-size:13px;max-width:58ch}
+.controls{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.said{font-size:12px;color:var(--gain);min-width:0}
+
+/* hero */
+.hero{background:var(--indigo-deep);color:#fff;border-radius:14px;margin-top:20px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:34px}
+@media(max-width:880px){.hero{grid-template-columns:1fr;gap:24px}}
+.hero .lede{font-size:13px;color:#9fb4cf}
+.hero .amount{font-family:var(--serif);font-size:44px;line-height:1.05;margin:8px 0 4px;letter-spacing:-.02em}
+.hero .sub{font-size:13px;color:#cfdcea}
+.meter .mhead{display:flex;align-items:center;gap:8px;font-size:13px;color:#9fb4cf}
+.meter .mbig{font-family:var(--serif);font-size:27px;margin:5px 0 3px}
+.meter .msub{font-size:12.5px;color:#cfdcea;max-width:62ch}
+.gauge{position:relative;height:30px;border-radius:8px;background:#20395a;overflow:hidden;margin-top:12px}
+.gauge .zone{position:absolute;top:0;bottom:0}
+.gauge .zone.free{background:rgba(72,175,142,.28)}
+.gauge .zone.cliff{background:repeating-linear-gradient(45deg,rgba(214,150,60,.42) 0 7px,rgba(214,150,60,.14) 7px 14px)}
+.gauge .fill{position:absolute;top:0;bottom:0;left:0;background:#4c86d6;opacity:.85;transition:width .25s ease}
+.gauge .you{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;transition:left .25s ease}
+.axis{position:relative;height:16px;margin-top:5px;font-size:10.5px;color:#8ba3c2}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis span:first-child{transform:none}
+.legend{display:flex;gap:14px;font-size:11.5px;color:#9fb4cf;margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.hero .help{background:rgba(255,255,255,.09);color:#dbe6f2;border-color:transparent}
+
+/* shell */
+.shell{display:grid;grid-template-columns:minmax(0,362px) minmax(0,1fr);gap:26px;margin-top:22px;align-items:start}
+@media(max-width:1000px){.shell{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:20px}
+.main{display:flex;flex-direction:column;gap:20px}
+
+.card,.panel{background:var(--panel);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px 18px}
+.hd{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.hd .grp{display:flex;align-items:center;gap:8px;min-width:0}
+.card h2,.panel h3{margin:0;font-size:14.5px;font-weight:600}
+.cap{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.help{margin:10px 0 0;padding:10px 12px;background:var(--field);border:1px solid var(--rule);border-radius:8px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.help b{color:var(--ink);font-weight:600}
+.info{width:19px;height:19px;flex:0 0 19px;border-radius:50%;border:1px solid var(--rule);background:var(--panel);color:var(--muted);font-size:11.5px;line-height:1;font-family:var(--serif);font-style:italic;cursor:pointer;padding:0}
+.info:hover{border-color:var(--indigo);color:var(--indigo)}
+.info[aria-expanded=true]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.info:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.hero .info{border-color:rgba(255,255,255,.35);background:transparent;color:#cfdcea}
+.hero .info[aria-expanded=true]{background:#fff;color:var(--indigo-deep);border-color:#fff}
+
+.rows{margin-top:8px}
+.row{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.row label{flex:1;min-width:0;font-size:13.5px}
+.row label small{display:block;color:var(--muted);font-size:11.5px;line-height:1.35;margin-top:1px}
+.money{position:relative;flex:0 0 122px}
+.money::before{content:"₹";position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--faint);font-size:12.5px;pointer-events:none}
+input[type=number],select{width:100%;padding:7px 9px 7px 21px;text-align:right;font:inherit;font-size:13.5px;color:var(--ink);background:var(--field);border:1px solid transparent;border-radius:7px;-moz-appearance:textfield}
+select{padding-left:9px;text-align:left;flex:0 0 138px;width:138px}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]:hover,select:hover{background:#eef1f6}
+input[type=number]:focus,select:focus{outline:none;background:#fff;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(43,76,140,.16)}
+.plain{flex:0 0 122px}
+.plain input{padding-left:9px}
+
+.seg{display:inline-flex;background:var(--field);border-radius:8px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:12.5px;padding:5px 10px;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(20,33,58,.16)}
+.seg button:focus-visible{outline:2px solid var(--indigo);outline-offset:1px}
+.btn{font:inherit;font-size:12.5px;padding:7px 12px;border-radius:8px;cursor:pointer;border:1px solid var(--rule);background:var(--panel);color:var(--ink)}
+.btn:hover{border-color:var(--indigo);color:var(--indigo)}
+.btn.ghost{background:transparent}
+.btn:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
+@media(max-width:430px){.compare{grid-template-columns:1fr}}
+.regime{padding:16px 18px}
+.regime + .regime{border-left:1px solid var(--rule)}
+@media(max-width:430px){.regime + .regime{border-left:0;border-top:1px solid var(--rule)}}
+.regime h3{margin:0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+.regime .tot{font-family:var(--serif);font-size:26px;margin:7px 0 1px}
+.regime .per,.regime .rate{font-size:12px;color:var(--muted)}
+.regime.win{background:linear-gradient(180deg,#f1f8f5 0%,#fff 70%)}
+.regime.win .tot{color:var(--gain)}
+.regime.win h3::after{content:"lower";font-size:10.5px;font-weight:600;color:var(--gain);border:1px solid rgba(13,113,89,.35);border-radius:20px;padding:1px 7px}
+.compare-wrap{position:relative}
+.compare-help{margin:0 0 0}
+.flags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.flag{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--warn-soft);color:var(--warn);border:1px solid #f0dcb4}
+.flag.good{background:var(--gain-soft);color:var(--gain);border-color:#a9d5c5}
+.flag.bad{background:#fbeae8;color:var(--alert);border-color:#efc7c1}
+
+.note{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:20px}
+
+.sankey{width:100%;height:auto;display:block;margin-top:6px}
+.sankey text{font-family:var(--sans);fill:var(--ink)}
+.sankey .t-lab{font-size:11.5px;font-weight:600}
+.sankey .t-val{font-size:11px;fill:var(--muted)}
+.sankey .link{opacity:.42}
+.sankey .link.tax{opacity:.72}
+
+.lever{padding:12px 0;border-top:1px solid var(--rule)}
+.lever:first-of-type{border-top:0}
+.lever .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lever .top b{font-size:13.5px;font-weight:600}
+.lever .top span{font-size:12.5px;color:var(--muted)}
+input[type=range]{width:100%;margin:9px 0 2px;accent-color:var(--indigo);height:20px}
+.lever .out{font-size:12.5px;color:var(--muted)}
+.lever .out b{color:var(--gain)}
+
+table.calc{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+table.calc td{padding:5px 0;border-bottom:1px solid var(--rule)}
+table.calc td:last-child{text-align:right;white-space:nowrap}
+table.calc tr.sum td{font-weight:600;border-bottom:1px solid var(--ink)}
+table.calc tr.total td{font-weight:600;font-size:14.5px;border-bottom:0;padding-top:9px}
+table.calc tr.minor td{color:var(--muted);font-size:12px}
+
+.ladder{margin-top:12px;display:grid;gap:7px}
+.band{display:grid;grid-template-columns:104px 1fr 84px;gap:10px;align-items:center;font-size:12px}
+.band .lab{color:var(--muted);white-space:nowrap}
+.band .track{height:20px;background:var(--field);border-radius:5px;overflow:hidden;position:relative}
+.band .fill{height:100%;background:var(--indigo);opacity:.9;transition:width .25s ease}
+.band .fill.zero{background:var(--gain)}
+.band .pct{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:11px;color:#fff;font-weight:500}
+.band.empty .pct{color:var(--faint)}
+.band .amt{text-align:right;white-space:nowrap}
+.band.empty .amt{color:var(--faint)}
+
+.strip{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:12px}
+.mon{background:var(--field);border-radius:6px;padding:7px 4px 8px;text-align:center}
+.mon.off{background:#eef1f5;color:var(--faint)}
+.mon.on{background:#e5ecf7}
+.mon .m{font-size:10.5px;color:var(--muted)}
+.mon .v{font-size:11px;font-weight:600;margin-top:3px}
+.mon.off .v{font-weight:400}
+@media(max-width:640px){.strip{grid-template-columns:repeat(6,1fr)}}
+
+.stats{display:grid;gap:9px;margin-top:10px}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.stat:last-child{border-bottom:0;padding-bottom:0}
+.stat span{color:var(--muted)}
+.stat b{font-weight:600;white-space:nowrap}
+.big{font-family:var(--serif);font-size:24px;margin:8px 0 2px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(19,42,69,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);border-radius:14px;padding:20px 22px;max-width:420px;width:100%;box-shadow:0 24px 60px -20px rgba(19,42,69,.7)}
+.sheet h3{margin:0 0 3px;font-size:16px}
+.sheet p{margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:11px 13px;margin-bottom:8px;border:1px solid var(--rule);border-radius:9px;background:var(--panel);cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--indigo);background:#f7f9fc}
+.opt small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+.opt:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+
+footer.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--rule);color:var(--muted);font-size:12px;max-width:80ch}
+footer.foot p{margin:0 0 7px}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff}
+  .controls,.seg,.info,.modal{display:none!important}
+  .shell{grid-template-columns:1fr}
+  .card,.panel,.compare{box-shadow:none;border:1px solid var(--rule);break-inside:avoid}
+  .hero{background:#fff;color:var(--ink);border:1px solid var(--rule)}
+  .hero .lede,.hero .sub,.meter .mhead,.meter .msub,.legend,.axis{color:var(--muted)}
+  .gauge{background:#eef1f5}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div>
+    <h1>Tax planner</h1>
+    <p>Your position this year, what it becomes next year, and the few levers that actually move it.</p>
+  </div>
+  <div class="controls">
+    <select id="view-pick" aria-label="Saved views" style="text-align:left"><option value="">Saved views…</option></select>
+    <button class="btn" id="view-save">Save as…</button>
+    <button class="btn ghost" id="view-del">Delete view</button>
+    <button class="btn" id="export">Print / Export</button>
+    <button class="btn ghost" id="reset">Clear</button>
+    <span class="said" id="said" role="status"></span>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="lede" id="v-line">You save this much on the new regime</div>
+    <div class="amount" id="v-amount">₹0</div>
+    <div class="sub" id="v-sub"></div>
+  </div>
+  <div class="meter">
+    <div class="mhead"><span id="hm-head">Rebate headroom</span>
+      <button class="info" data-help="h-headroom" aria-expanded="false" aria-label="About the rebate ceiling">i</button></div>
+    <div class="mbig" id="hm-value">₹0</div>
+    <div class="msub" id="hm-sub"></div>
+    <div class="gauge" id="gauge">
+      <div class="zone free" id="z-free"></div>
+      <div class="zone cliff" id="z-cliff"></div>
+      <div class="fill" id="g-fill"></div>
+      <div class="you" id="g-you"></div>
+    </div>
+    <div class="axis" id="axis"></div>
+    <div class="legend">
+      <span><i style="background:rgba(72,175,142,.6)"></i>no tax below ₹12L taxable</span>
+      <span><i style="background:rgba(214,150,60,.6)"></i>relief band</span>
+      <span><i style="background:#4c86d6"></i>your taxable income</span>
+    </div>
+    <div class="help" id="h-headroom" hidden>
+      <b>Taxable income</b> is your gross pay minus the standard deduction and any employer NPS - not what lands in your bank.
+      Under the new regime a rebate under section 87A cancels the tax entirely up to <b>₹12,00,000</b> of taxable income.
+      Cross that line and the rebate disappears, but <b>marginal relief</b> steps in for roughly the next ₹70,000:
+      your tax can never exceed the amount by which you crossed ₹12 lakh. Inside that band each extra rupee of income
+      costs about ₹1.04 in tax, so a slightly larger raise or bonus can leave you with less.
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+
+  <!-- ============ INPUTS ============ -->
+  <aside class="side">
+
+    <div class="card">
+      <div class="hd"><div class="grp"><h2>Salary</h2>
+        <button class="info" data-help="h-salary" aria-expanded="false" aria-label="About salary">i</button></div></div>
+      <p class="cap">Figures as they appear on your payslip.</p>
+      <div class="help" id="h-salary" hidden>
+        <b>Per month</b> multiplies each figure by the months on payroll below, so a mid-year start is handled properly.
+        <b>Year total</b> takes the numbers as already annual. Allowances such as fuel, driver, internet and LTC are fully
+        taxable under the new regime; under the old one they can be partly exempt against bills, which is the
+        <b>reimbursement</b> line in Deductions. Bonuses are taxed in the year they are <em>paid</em>, so use the bonus
+        lever rather than folding them in here.
+      </div>
+      <div class="seg" role="group" aria-label="Entry period" style="margin:8px 0 2px">
+        <button type="button" data-period="monthly" aria-pressed="true">Per month</button>
+        <button type="button" data-period="annual" aria-pressed="false">Year total</button>
+      </div>
+      <div class="rows">
+        <div class="row"><label for="months">Months on this payroll<small>This financial year, April to March</small></label>
+          <span class="plain"><input type="number" id="months" min="0" max="12" step="1"></span></div>
+        <div class="row"><label for="basic">Basic salary</label><span class="money"><input type="number" id="basic" min="0"></span></div>
+        <div class="row"><label for="hra">House rent allowance</label><span class="money"><input type="number" id="hra" min="0"></span></div>
+        <div class="row"><label for="special">Special allowance</label><span class="money"><input type="number" id="special" min="0"></span></div>
+        <div class="row"><label for="otherpay">Allowances and reimbursements<small>LTC, fuel, driver, internet, shift, development</small></label><span class="money"><input type="number" id="otherpay" min="0"></span></div>
+        <div class="row"><label for="otherincome">Income outside salary<small>Interest, rent received, freelance. Year total</small></label><span class="money"><input type="number" id="otherincome" min="0"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><div class="grp"><h2>Earlier this year</h2>
+        <button class="info" data-help="h-prev" aria-expanded="false" aria-label="About previous employer income">i</button></div></div>
+      <p class="cap">Only if you changed jobs during this financial year.</p>
+      <div class="help" id="h-prev" hidden>
+        Tax is charged on your whole financial year, April to March, across every employer combined. A new employer
+        cannot see earlier income unless you declare it on <b>Form 12B</b>. Without it both employers give you the
+        standard deduction and start you at the lowest slab, so too little is deducted and the gap turns up as a
+        bill when you file.
+      </div>
+      <div class="rows">
+        <div class="row"><label for="prevgross">Previous employer, gross<small>April to your joining date</small></label><span class="money"><input type="number" id="prevgross" min="0"></span></div>
+        <div class="row"><label for="prevtds">Tax they already deducted</label><span class="money"><input type="number" id="prevtds" min="0"></span></div>
+      </div>
+      <p class="note" id="form12b" hidden></p>
+    </div>
+
+    <div class="card">
+      <div class="hd"><div class="grp"><h2>Rent</h2>
+        <button class="info" data-help="h-rent" aria-expanded="false" aria-label="About HRA">i</button></div></div>
+      <div class="help" id="h-rent" hidden>
+        The HRA exemption is the <b>smallest</b> of three numbers: the HRA you actually received, 50% of basic in a metro
+        (40% elsewhere), and rent paid minus 10% of basic. Delhi, Mumbai, Kolkata and Chennai count as metros.
+        The new regime does not allow it at all. Rent above ₹1,00,000 a year needs your landlord's PAN.
+      </div>
+      <div class="rows">
+        <div class="row"><label for="rent">Monthly rent</label><span class="money"><input type="number" id="rent" min="0"></span></div>
+        <div class="row"><label id="citylab">City you rent in</label>
+          <div class="seg" role="group" aria-labelledby="citylab">
+            <button type="button" data-city="metro" aria-pressed="true">Metro</button>
+            <button type="button" data-city="nonmetro" aria-pressed="false">Non-metro</button>
+          </div></div>
+      </div>
+      <p class="note" id="panflag" hidden></p>
+    </div>
+
+    <div class="card">
+      <div class="hd"><div class="grp"><h2>Deductions</h2>
+        <button class="info" data-help="h-ded" aria-expanded="false" aria-label="About deductions">i</button></div></div>
+      <p class="cap">Old regime only, unless the line says otherwise.</p>
+      <div class="help" id="h-ded" hidden>
+        <b>80C</b> is capped at ₹1,50,000 across your PF, PPF, ELSS, life insurance, tuition fees and home loan principal -
+        your PF is added automatically from the basis you pick. <b>80CCD(1B)</b> adds ₹50,000 for your own NPS on top.
+        <b>80D</b> has separate limits for you and for your parents, each rising from ₹25,000 to ₹50,000 at age 60.
+        <b>24(b)</b> covers home loan interest up to ₹2,00,000 on a self-occupied property. Only employer NPS under
+        <b>80CCD(2)</b> survives in the new regime - everything else here is old regime only.
+      </div>
+      <div class="rows">
+        <div class="row"><label for="pfbasis">Provident fund<small>Added to your 80C automatically</small></label>
+          <select id="pfbasis">
+            <option value="ceiling">₹1,800 a month</option>
+            <option value="full">12% of basic</option>
+            <option value="none">None</option>
+          </select></div>
+        <div class="row"><label for="c80c">Other 80C investments<small>ELSS, PPF, insurance, tuition, loan principal. Year total</small></label><span class="money"><input type="number" id="c80c" min="0"></span></div>
+        <div class="row"><label for="nps1b">Your own NPS, 80CCD(1B)<small>Capped at ₹50,000</small></label><span class="money"><input type="number" id="nps1b" min="0"></span></div>
+        <div class="row"><label for="med_self">Health insurance, you and family</label><span class="money"><input type="number" id="med_self" min="0"></span></div>
+        <div class="row"><label for="med_parents">Health insurance, parents</label><span class="money"><input type="number" id="med_parents" min="0"></span></div>
+        <div class="row"><label id="parlab">Parents 60 or over?</label>
+          <div class="seg" role="group" aria-labelledby="parlab">
+            <button type="button" data-parents="senior" aria-pressed="false">Yes</button>
+            <button type="button" data-parents="junior" aria-pressed="true">No</button>
+          </div></div>
+        <div class="row"><label for="homeint">Home loan interest, 24(b)<small>Capped at ₹2,00,000</small></label><span class="money"><input type="number" id="homeint" min="0"></span></div>
+        <div class="row"><label for="savint">Savings interest, 80TTA</label><span class="money"><input type="number" id="savint" min="0"></span></div>
+        <div class="row"><label for="bills">Reimbursement bills you can produce<small>Old regime only. Against fuel, driver, internet, LTC</small></label><span class="money"><input type="number" id="bills" min="0"></span></div>
+        <div class="row"><label for="state">State for professional tax</label>
+          <select id="state">
+            <option value="0">Delhi / Haryana / UP - none</option>
+            <option value="2500">Maharashtra - ₹2,500</option>
+            <option value="2400">Karnataka - ₹2,400</option>
+            <option value="2496">West Bengal - ₹2,496</option>
+            <option value="2400">Telangana - ₹2,400</option>
+            <option value="2500">Tamil Nadu - ₹2,500</option>
+            <option value="2400">Gujarat - ₹2,400</option>
+            <option value="2500">Madhya Pradesh - ₹2,500</option>
+          </select></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><div class="grp"><h2>You</h2>
+        <button class="info" data-help="h-you" aria-expanded="false" aria-label="About age">i</button></div></div>
+      <div class="help" id="h-you" hidden>
+        Age changes the <b>old regime</b> only: income is exempt up to ₹2.5 lakh under 60, ₹3 lakh from 60, and ₹5 lakh
+        from 80. It also lifts the 80D and savings-interest limits. The new regime gives everyone the same ₹4 lakh
+        exempt slab regardless of age.
+      </div>
+      <div class="rows">
+        <div class="row"><label id="agelab">Age on 31 March<small>Changes the old regime exemption only</small></label>
+          <div class="seg" role="group" aria-labelledby="agelab">
+            <button type="button" data-age="below60" aria-pressed="true">Under 60</button>
+            <button type="button" data-age="60to79" aria-pressed="false">60–79</button>
+            <button type="button" data-age="80plus" aria-pressed="false">80+</button>
+          </div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><div class="grp"><h2>Tax already deducted</h2>
+        <button class="info" data-help="h-tdsin" aria-expanded="false" aria-label="About TDS">i</button></div></div>
+      <div class="help" id="h-tdsin" hidden>
+        Payroll estimates your annual tax and spreads it across the remaining payslips, so the monthly figure moves
+        whenever your declared investments or pay change. Enter what has actually been cut so far to see whether
+        you are on track or heading for a bill. The regime shown on your payslip is the one payroll is using - you can
+        usually switch it at the start of the year, or at filing.
+      </div>
+      <div class="rows">
+        <div class="row"><label for="tdssofar">TDS cut so far<small>This employer, total to date</small></label><span class="money"><input type="number" id="tdssofar" min="0"></span></div>
+        <div class="row"><label for="tdsmonths">Payslips received so far</label><span class="plain"><input type="number" id="tdsmonths" min="0" max="12"></span></div>
+        <div class="row"><label id="payrolllab">Payroll is deducting under</label>
+          <div class="seg" role="group" aria-labelledby="payrolllab">
+            <button type="button" data-payroll="new" aria-pressed="true">New</button>
+            <button type="button" data-payroll="old" aria-pressed="false">Old</button>
+          </div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ RESULTS ============ -->
+  <main class="main">
+
+    <div class="panel" style="padding-bottom:0">
+      <div class="hd"><div class="grp"><h3>The two regimes</h3>
+        <button class="info" data-help="h-compare" aria-expanded="false" aria-label="About the regimes">i</button></div></div>
+      <div class="help" id="h-compare" hidden>
+        Both columns tax the same income two different ways. The <b>new regime</b> has wider, gentler slabs, a ₹75,000
+        standard deduction and the ₹12 lakh rebate, but almost no deductions - and it is the default unless you opt out.
+        The <b>old regime</b> has a ₹50,000 standard deduction and higher rates, but lets you subtract HRA, 80C, 80D,
+        home loan interest and the rest. You can switch each year; with business income the rules are stricter.
+      </div>
+      <div class="compare" style="box-shadow:none;margin:12px -18px 0;border-radius:0 0 12px 12px;border-top:1px solid var(--rule)">
+        <div class="regime" id="box-new">
+          <h3>New regime</h3>
+          <div class="tot" id="new-total">₹0</div>
+          <div class="per" id="new-month"></div>
+          <div class="rate" id="new-rate"></div>
+          <div class="flags" id="new-flags"></div>
+        </div>
+        <div class="regime" id="box-old">
+          <h3>Old regime</h3>
+          <div class="tot" id="old-total">₹0</div>
+          <div class="per" id="old-month"></div>
+          <div class="rate" id="old-rate"></div>
+          <div class="flags" id="old-flags"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd">
+        <div class="grp"><h3>Where the money goes</h3>
+          <button class="info" data-help="h-sankey" aria-expanded="false" aria-label="How to read this">i</button></div>
+        <div class="seg" role="group" aria-label="Regime to show">
+          <button type="button" data-show="new" aria-pressed="true">New regime</button>
+          <button type="button" data-show="old" aria-pressed="false">Old regime</button>
+        </div>
+      </div>
+      <div class="help" id="h-sankey" hidden>
+        Read left to right. Your <b>gross income</b> splits into the part that never reaches the tax net - exemptions,
+        the standard deduction and any deductions - and the part that does, your <b>taxable income</b>. That second
+        stream then splits again into <b>tax</b> and what stays with you. Band thickness is proportional to money, so
+        a thin tax ribbon means a small effective rate. Switch regimes above to compare the shapes.
+      </div>
+      <svg class="sankey" id="sankey" viewBox="0 0 760 300" role="img" aria-labelledby="sankey-desc"></svg>
+      <p class="note" id="sankey-desc"></p>
+    </div>
+
+    <div class="panel">
+      <div class="hd"><div class="grp"><h3>Levers</h3>
+        <button class="info" data-help="h-levers" aria-expanded="false" aria-label="About the levers">i</button></div></div>
+      <p class="cap">Only a few things meaningfully move the number. Drag and watch.</p>
+      <div class="help" id="h-levers" hidden>
+        <b>Employer NPS, 80CCD(2)</b> - your employer routes part of your existing package into your NPS account instead
+        of paying it as salary. Up to 14% of basic stays outside taxable salary in the new regime (10% in the old), so the
+        cost to your employer is unchanged while your taxable income falls. The money is locked until 60; at exit 60% comes
+        out tax-free and the rest buys an annuity. Ask payroll or HR to restructure - it is not something you can do alone.<br><br>
+        <b>Bonus</b> - taxed in the year it is paid, not the year it is earned, so a payout that slips past 31 March lands in
+        a different tax year with a different amount of headroom.<br><br>
+        <b>Increment</b> - applies to next year's projection only.
+      </div>
+      <div class="lever">
+        <div class="top"><b>Employer NPS, 80CCD(2)</b><span id="nps-pct">0% of basic</span></div>
+        <input type="range" id="nps" min="0" max="14" step="0.5" value="0">
+        <div class="out" id="nps-out"></div>
+      </div>
+      <div class="lever">
+        <div class="top"><b>Bonus</b><span id="bonus-amt">₹0</span></div>
+        <input type="range" id="bonus" min="0" max="500000" step="5000" value="0">
+        <div class="out" id="bonus-out"></div>
+        <div class="seg" style="margin-top:8px" role="group" aria-label="When the bonus is paid">
+          <button type="button" data-bonustime="thisyear" aria-pressed="true">Paid by 31 March</button>
+          <button type="button" data-bonustime="nextyear" aria-pressed="false">Paid after April</button>
+        </div>
+      </div>
+      <div class="lever">
+        <div class="top"><b>Increment next year</b><span id="hike-pct">0%</span></div>
+        <input type="range" id="hike" min="0" max="40" step="1" value="0">
+        <div class="out" id="hike-out"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd"><div class="grp"><h3 id="ladder-title">Slab by slab</h3>
+        <button class="info" data-help="h-ladder" aria-expanded="false" aria-label="About slabs">i</button></div></div>
+      <div class="help" id="h-ladder" hidden>
+        Slabs are <b>progressive</b>: each rate applies only to the slice of income inside that band, never to the whole
+        amount. Earning one rupee more can never leave you worse off through the slabs themselves - the only place that
+        happens is the marginal relief band just past ₹12 lakh. The bar shows how full each band is; the figure on the
+        right is the tax that band produces.
+      </div>
+      <div class="ladder" id="ladder"></div>
+      <p class="note" id="ladder-note"></p>
+    </div>
+
+    <div class="panel">
+      <div class="hd"><div class="grp"><h3>The year, month by month</h3>
+        <button class="info" data-help="h-strip" aria-expanded="false" aria-label="About the year strip">i</button></div></div>
+      <div class="help" id="h-strip" hidden>
+        The Indian tax year runs <b>April to March</b>. Grey months are before you joined this payroll, so nothing from
+        this employer falls in them - which is why a mid-year start usually means a lower tax bill than a full year at the
+        same salary. Months marked <b>cut</b> are the payslips you have already received; the rest show what payroll needs
+        to deduct each month to clear the balance by March.
+      </div>
+      <div class="strip" id="strip"></div>
+      <p class="note" id="strip-note"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="hd"><div class="grp"><h3>Next year</h3>
+          <button class="info" data-help="h-proj" aria-expanded="false" aria-label="About the projection">i</button></div></div>
+        <div class="help" id="h-proj" hidden>
+          Twelve full months at your current monthly rate, plus any increment from the lever. Deductions carry over.
+          If you started part-way through this year, this is the number that matters - a first full year often crosses
+          the rebate ceiling for the first time, and the jump arrives as a monthly deduction from April.
+        </div>
+        <div class="big" id="proj-tax">₹0</div>
+        <div class="stats" id="proj-stats"></div>
+        <p class="note" id="proj-note"></p>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><div class="grp"><h3>Is payroll cutting enough?</h3>
+          <button class="info" data-help="h-tds" aria-expanded="false" aria-label="About this check">i</button></div></div>
+        <div class="help" id="h-tds" hidden>
+          Compares what you actually owe for the year against what has been deducted so far, including any previous
+          employer. <b>Short</b> means the balance has to come out of the remaining payslips or be settled when you file.
+          <b>Over</b> means a refund. Large gaps usually mean payroll does not know about income or deductions you have
+          not declared to them.
+        </div>
+        <div class="big" id="tds-head">-</div>
+        <div class="stats" id="tds-stats"></div>
+        <p class="note" id="tds-note"></p>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><div class="grp"><h3>What the old regime would need</h3>
+          <button class="info" data-help="h-be" aria-expanded="false" aria-label="About break-even">i</button></div></div>
+        <div class="help" id="h-be" hidden>
+          The old regime only wins once your deductions are large enough to offset its higher rates and smaller standard
+          deduction. This is the total Chapter VI-A figure - 80C, 80D, NPS, home loan interest and the rest - needed to
+          match the new regime at your income, on top of any HRA exemption you already claim. Below that line the new
+          regime stays cheaper, and it needs no proof or paperwork.
+        </div>
+        <div class="big" id="be-head">-</div>
+        <div class="stats" id="be-stats"></div>
+        <p class="note" id="be-note"></p>
+      </div>
+
+      <div class="panel">
+        <div class="hd"><div class="grp"><h3>Full working</h3>
+          <button class="info" data-help="h-work" aria-expanded="false" aria-label="About this table">i</button></div></div>
+        <div class="help" id="h-work" hidden>
+          Every line for whichever regime is selected in "Where the money goes". <b>Cess</b> is a flat 4% on the tax after
+          rebate, funding health and education. <b>Surcharge</b> only appears above ₹50 lakh of taxable income, rising in
+          steps, with its own marginal relief so that crossing a threshold never costs more than the income that crossed it.
+        </div>
+        <table class="calc" id="breakdown"></table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="foot">
+  <p>Rates: Budget 2025 slabs, unchanged for FY 2026-27 by Budget 2026. Since 1 April 2026 the Income Tax Act, 2025 applies, so the new regime sits in section 202, the standard deduction in section 19 and the rebate in section 156. Limits are unchanged.</p>
+  <p>Not modelled: capital gains and other special-rate income, section 89 relief on arrears, house property loss set-off, 80G, 80E, and 80EEA, which closed to loans sanctioned after 31 March 2022. A working estimate, not filing advice.</p>
+</footer>
+</div>
+
+<div class="modal" id="export-modal" hidden role="dialog" aria-modal="true" aria-labelledby="export-title">
+  <div class="sheet">
+    <h3 id="export-title">Print or export</h3>
+    <p>Nothing is uploaded - every option below is produced in this tab.</p>
+    <button class="opt" data-export="pdf">Print, or save as PDF
+      <small>Opens your browser's print dialogue. Choose "Save as PDF" as the destination.</small></button>
+    <button class="opt" data-export="html">Download as a web page
+      <small>A standalone HTML file with these numbers already filled in.</small></button>
+    <button class="opt" data-export="json">Download the numbers
+      <small>A small JSON file you can reload later or keep as a record.</small></button>
+    <button class="opt" data-export="link">Copy a link with these numbers
+      <small>Puts everything in the address bar. Treat it as private - it carries your salary.</small></button>
+    <button class="btn ghost" id="export-close" style="margin-top:6px">Cancel</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============ rules, FY 2026-27 ============ */
+const NEW_SLABS=[[400000,0],[400000,.05],[400000,.10],[400000,.15],[400000,.20],[400000,.25],[Infinity,.30]];
+const REBATE_CEILING=1200000, REBATE_MAX=60000;
+const SUR_OLD=[[50000000,.37],[20000000,.25],[10000000,.15],[5000000,.10]];
+const SUR_NEW=[[20000000,.25],[10000000,.15],[5000000,.10]];
+const MONTHS=["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"];
+const PRESET=window.__PRESET||{};
+const STORE="taxplan"+(PRESET.store?":"+PRESET.store:"");
+
+function oldSlabs(age){
+  const ex=age==="80plus"?500000:age==="60to79"?300000:250000;
+  return [[ex,0],[Math.max(0,500000-ex),.05],[500000,.20],[Infinity,.30]];
+}
+function slabTax(income,slabs){
+  let left=income,tax=0,from=0;const bands=[];
+  for(const [w,r] of slabs){
+    const amt=Math.max(0,Math.min(left,w)),t=amt*r;
+    bands.push({from,to:w===Infinity?Infinity:from+w,width:w,rate:r,amount:amt,tax:t});
+    tax+=t;left=Math.max(0,left-amt);from=w===Infinity?Infinity:from+w;
+  }
+  return {tax,bands};
+}
+function surcharge(taxable,tax,table,slabs){
+  let rate=0,thr=0;
+  for(const [lim,r] of table){ if(taxable>lim){rate=r;thr=lim;break;} }
+  if(!rate) return {rate:0,amount:0,relief:0};
+  const raw=tax*rate;
+  const ceiling=slabTax(thr,slabs).tax+(taxable-thr);
+  const relief=Math.max(0,(tax+raw)-ceiling);
+  return {rate,amount:Math.max(0,raw-relief),relief};
+}
+function rebateNew(taxable,tax){
+  if(taxable<=REBATE_CEILING) return {amount:Math.min(tax,REBATE_MAX),relief:false};
+  const capped=Math.max(0,tax-(taxable-REBATE_CEILING));
+  return {amount:capped,relief:capped>0};
+}
+function cliffEnd(){
+  let lo=REBATE_CEILING,hi=REBATE_CEILING+400000;
+  for(let i=0;i<60;i++){const mid=(lo+hi)/2;(slabTax(mid,NEW_SLABS).tax>mid-REBATE_CEILING)?lo=mid:hi=mid;}
+  return hi;
+}
+const CLIFF_END=cliffEnd();
+
+function runRegime(kind,parts,age){
+  const slabs=kind==="new"?NEW_SLABS:oldSlabs(age);
+  const taxable=Math.max(0,parts.taxable);
+  const run=slabTax(taxable,slabs);
+  const sur=surcharge(taxable,run.tax,kind==="new"?SUR_NEW:SUR_OLD,slabs);
+  let reb,relief=false;
+  if(kind==="new"){const r=rebateNew(taxable,run.tax);reb=r.amount;relief=r.relief;}
+  else reb=taxable<=500000?Math.min(run.tax,12500):0;
+  const before=Math.max(0,run.tax+sur.amount-reb);
+  const cess=before*.04;
+  return Object.assign({},parts,{key:kind,label:kind==="new"?"New regime":"Old regime",
+    taxable,bands:run.bands,tax:run.tax,surcharge:sur,rebate:reb,rebateRelief:relief,cess,total:before+cess});
+}
+
+/* ============ model ============ */
+function compute(s){
+  const m=Math.max(0,Math.min(12,s.months));
+  const per=s.period==="monthly"?1:(m?1/m:0);
+  const mBasic=s.basic*per,mHra=s.hra*per,mSpecial=s.special*per,mOther=s.otherpay*per;
+  const basic=mBasic*m,hra=mHra*m,special=mSpecial*m,otherpay=mOther*m;
+  const bonusThis=s.bonusTime==="thisyear"?s.bonus:0;
+  const salary=basic+hra+special+otherpay+bonusThis;
+  const gross=salary+s.otherincome+s.prevgross;
+
+  const rentYear=s.rent*m;
+  const hraExempt=(rentYear>0&&hra>0)?Math.max(0,Math.min(hra,basic*(s.city==="metro"?.5:.4),rentYear-basic*.1)):0;
+  const bills=Math.min(Math.max(0,s.bills),otherpay);
+  const senior=s.age!=="below60";
+  const pfMonthly=s.pfbasis==="full"?mBasic*.12:s.pfbasis==="ceiling"?Math.min(mBasic,15000)*.12:0;
+  const pf=pfMonthly*m;
+  const npsAmt=basic*(s.npsPct/100);
+  const npsNew=Math.min(npsAmt,basic*.14), npsOld=Math.min(npsAmt,basic*.10);
+
+  const stdNew=Math.min(75000,Math.max(0,salary+s.prevgross));
+  const newParts={gross,exemptions:0,std:stdNew,deductions:{"Employer NPS 80CCD(2)":npsNew},
+    totalDeductions:npsNew,taxable:gross-stdNew-npsNew};
+
+  const profTax=s.proftax;
+  const stdOld=Math.min(50000,Math.max(0,salary+s.prevgross-hraExempt-bills));
+  const d80c=Math.min(150000,s.c80c+pf);
+  const d1b=Math.min(50000,s.nps1b);
+  const dSelf=Math.min(senior?50000:25000,s.med_self);
+  const dPar=Math.min(s.parents==="senior"?50000:25000,s.med_parents);
+  const d24=Math.min(200000,s.homeint);
+  const dTta=Math.min(senior?50000:10000,s.savint);
+  const oldDeds={"80C, including PF":d80c,"NPS 80CCD(1B)":d1b,"Health cover, you":dSelf,
+    "Health cover, parents":dPar,"Home loan interest":d24,"Savings interest":dTta,
+    "Employer NPS 80CCD(2)":npsOld};
+  const totalOldDed=Object.values(oldDeds).reduce((a,b)=>a+b,0);
+  const oldParts={gross,exemptions:hraExempt+bills+profTax,std:stdOld,hraExempt,bills,profTax,
+    deductions:oldDeds,totalDeductions:totalOldDed,
+    taxable:gross-hraExempt-bills-profTax-stdOld-totalOldDed};
+
+  const nu=runRegime("new",newParts,s.age), ol=runRegime("old",oldParts,s.age);
+  const headroom=Math.max(0,REBATE_CEILING-nu.taxable);
+
+  let breakeven=null;
+  if(ol.total>nu.total){
+    let lo=totalOldDed,hi=totalOldDed+2000000;
+    for(let i=0;i<60;i++){
+      const mid=(lo+hi)/2;
+      const t=runRegime("old",Object.assign({},oldParts,{totalDeductions:mid,
+        taxable:oldParts.taxable-(mid-totalOldDed)}),s.age).total;
+      (t>nu.total)?lo=mid:hi=mid;
+    }
+    breakeven={needed:hi,have:totalOldDed,gap:Math.max(0,hi-totalOldDed)};
+  }
+
+  const k=1+s.hike/100;
+  const nBasic=mBasic*12*k,nHra=mHra*12*k,nSpecial=mSpecial*12*k,nOther=mOther*12*k;
+  const bonusNext=s.bonusTime==="nextyear"?s.bonus:0;
+  const nSalary=nBasic+nHra+nSpecial+nOther+bonusNext;
+  const nGross=nSalary+s.otherincome;
+  const nNps=Math.min(nBasic*(s.npsPct/100),nBasic*.14);
+  const nStd=Math.min(75000,nSalary);
+  const projNew=runRegime("new",{gross:nGross,exemptions:0,std:nStd,
+    deductions:{"Employer NPS 80CCD(2)":nNps},totalDeductions:nNps,taxable:nGross-nStd-nNps},s.age);
+  const projNoNps=runRegime("new",{gross:nGross,exemptions:0,std:nStd,deductions:{},
+    totalDeductions:0,taxable:nGross-nStd},s.age);
+  const thisNoBonus=runRegime("new",Object.assign({},newParts,{gross:gross-bonusThis,
+    taxable:newParts.taxable-bonusThis}),s.age);
+  const thisNoNps=runRegime("new",{gross,exemptions:0,std:stdNew,deductions:{},
+    totalDeductions:0,taxable:gross-stdNew},s.age);
+
+  const liability=s.payroll==="new"?nu.total:ol.total;
+  const paid=s.tdssofar+s.prevtds;
+  const monthsLeft=Math.max(0,m-s.tdsmonths);
+  const remaining=liability-paid;
+  const tds={liability,paid,remaining,monthsLeft,perMonth:monthsLeft>0?Math.max(0,remaining)/monthsLeft:0};
+
+  return {m,salary,gross,basic,hra,special,otherpay,bonusThis,bonusNext,rentYear,hraExempt,pf,
+    npsAmt,npsNew,npsOld,headroom,breakeven,tds,"new":nu,old:ol,proj:projNew,projNoNps,
+    thisNoNps,thisNoBonus,monthly:{basic:mBasic,hra:mHra,special:mSpecial,other:mOther}};
+}
+
+/* ============ formatting ============ */
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const trim=x=>x.toFixed(2).replace(/\.?0+$/,"");
+const short=n=>{n=Math.round(n);
+  if(Math.abs(n)>=10000000)return "₹"+trim(n/10000000)+" cr";
+  if(Math.abs(n)>=100000)return "₹"+trim(n/100000)+" L";
+  return inr(n);};
+const pct=r=>(r*100).toFixed(r*100%1?1:0)+"%";
+
+/* ============ state ============ */
+const NUMS=["months","basic","hra","special","otherpay","otherincome","prevgross","prevtds",
+  "rent","c80c","nps1b","med_self","med_parents","homeint","savint","bills","tdssofar","tdsmonths"];
+const PICKS={period:"monthly",city:"metro",parents:"junior",age:"below60",bonusTime:"thisyear",payroll:"new"};
+let showing="new";
+
+function state(){
+  const s=Object.assign({},PICKS);
+  NUMS.forEach(id=>{const v=Number(document.getElementById(id).value);s[id]=isFinite(v)?v:0;});
+  s.npsPct=Number(document.getElementById("nps").value);
+  s.bonus=Number(document.getElementById("bonus").value);
+  s.hike=Number(document.getElementById("hike").value);
+  s.pfbasis=document.getElementById("pfbasis").value;
+  s.proftax=Number(document.getElementById("state").value);
+  return s;
+}
+function setPick(kind,val){
+  PICKS[kind]=val;
+  const attr=kind.toLowerCase();
+  document.querySelectorAll("[data-"+attr+"]").forEach(b=>
+    b.setAttribute("aria-pressed",String(b.dataset[attr]===val)));
+}
+function apply(s){
+  if(!s) return;
+  NUMS.forEach(id=>{ if(id in s) document.getElementById(id).value=s[id]; });
+  if("npsPct" in s) document.getElementById("nps").value=s.npsPct;
+  if("bonus" in s) document.getElementById("bonus").value=s.bonus;
+  if("hike" in s) document.getElementById("hike").value=s.hike;
+  if(s.pfbasis) document.getElementById("pfbasis").value=s.pfbasis;
+  if("proftax" in s) document.getElementById("state").value=String(s.proftax);
+  Object.keys(PICKS).forEach(k=>{ if(s[k]) setPick(k,s[k]); });
+}
+
+/* ============ render ============ */
+function render(){
+  const s=state(),r=compute(s),nu=r["new"],ol=r.old;
+  const diff=ol.total-nu.total;
+
+  const vl=document.getElementById("v-line"),va=document.getElementById("v-amount"),vs=document.getElementById("v-sub");
+  if(r.gross<=0){
+    vl.textContent="Start with your basic salary";va.textContent="₹0";
+    vs.textContent="Everything below fills in as you type.";
+  } else if(Math.round(Math.abs(diff))===0){
+    vl.textContent="Both regimes land in the same place";va.textContent=inr(nu.total);
+    vs.textContent="Take the new regime - same tax, no paperwork.";
+  } else {
+    const win=diff>0?"new regime":"old regime",lose=diff>0?"old regime":"new regime";
+    vl.textContent="You save this much on the "+win;
+    va.textContent=inr(Math.abs(diff));
+    vs.textContent=Math.min(ol.total,nu.total)===0
+      ? "a year. The "+lose+" would cost you "+inr(Math.max(ol.total,nu.total))+"; this one costs nothing."
+      : "a year - "+inr(Math.min(ol.total,nu.total))+" instead of "+inr(Math.max(ol.total,nu.total))+".";
+  }
+
+  /* headroom ribbon */
+  const span=CLIFF_END*1.35, px=v=>Math.max(0,Math.min(100,v/span*100));
+  document.getElementById("z-free").style.cssText="left:0;width:"+px(REBATE_CEILING)+"%";
+  document.getElementById("z-cliff").style.cssText="left:"+px(REBATE_CEILING)+"%;width:"+(px(CLIFF_END)-px(REBATE_CEILING))+"%";
+  document.getElementById("g-fill").style.width=px(nu.taxable)+"%";
+  document.getElementById("g-you").style.left=px(nu.taxable)+"%";
+  document.getElementById("axis").innerHTML=
+    '<span style="left:0">₹0</span>'
+   +'<span style="left:'+px(REBATE_CEILING)+'%">₹12 L ceiling</span>'
+   +'<span style="left:'+px(CLIFF_END)+'%">'+short(CLIFF_END)+' relief ends</span>';
+
+  const hHead=document.getElementById("hm-head"),hVal=document.getElementById("hm-value"),hSub=document.getElementById("hm-sub");
+  if(r.gross<=0){
+    hHead.textContent="Rebate headroom";hVal.textContent="-";
+    hSub.textContent="Once you enter a salary this shows how much more you could earn before any tax begins.";
+  } else if(nu.taxable<=REBATE_CEILING){
+    hHead.textContent="Room left before tax begins";
+    hVal.textContent=inr(r.headroom)+" of income to spare";
+    hSub.textContent="Your taxable income is "+inr(nu.taxable)+", against the ₹12,00,000 rebate ceiling. "
+      +"Anything up to "+inr(r.headroom)+" more - a bonus, interest, a second income - still leaves you paying nothing under the new regime.";
+  } else if(nu.taxable<CLIFF_END){
+    hHead.textContent="Just past the ceiling, inside marginal relief";
+    hVal.textContent=inr(nu.total)+" tax";
+    hSub.textContent="Taxable income "+inr(nu.taxable)+" is "+inr(nu.taxable-REBATE_CEILING)
+      +" over the ₹12,00,000 ceiling, and relief caps your tax at roughly that excess. Each further rupee costs about ₹1.04 until "
+      +short(CLIFF_END)+".";
+  } else {
+    hHead.textContent="Past the rebate - normal slab rates apply";
+    hVal.textContent=inr(nu.total)+" tax";
+    const over=nu.taxable-REBATE_CEILING;
+    hSub.textContent="Taxable income "+inr(nu.taxable)+", an effective "+pct(nu.total/r.gross)+" of gross. "
+      +(over<=300000
+        ? "Trimming "+inr(over)+" off it - employer NPS is the usual way - would bring the rebate back within reach."
+        : "The rebate is well out of reach at this level, so deductions are worth their full slab rate to you.");
+  }
+
+  fillBox("new",nu,r.gross,diff>0&&r.gross>0);
+  fillBox("old",ol,r.gross,diff<0&&r.gross>0);
+
+  const d=showing==="new"?nu:ol;
+  drawSankey(d,r); renderLadder(d); renderBreakdown(d,r);
+  renderLevers(s,r); renderStrip(s,r); renderProjection(s,r); renderTds(s,r); renderBreakeven(r);
+
+  const f12=document.getElementById("form12b");
+  if(s.prevgross>0){
+    f12.hidden=false;
+    f12.textContent="Declare this to your current employer on Form 12B, or payroll will under-deduct and the shortfall lands as a bill when you file.";
+  } else if(s.months<12){
+    f12.hidden=false;
+    f12.textContent="You have "+s.months+" months on this payroll. If you earned anywhere else since April, add it here - it stacks on top and can push you past the rebate ceiling.";
+  } else f12.hidden=true;
+
+  const pan=document.getElementById("panflag");
+  if(r.rentYear>100000&&r.hraExempt>0){
+    pan.hidden=false;
+    pan.textContent="Rent above ₹1,00,000 a year needs your landlord's PAN before payroll will allow the HRA exemption. Old regime only.";
+  } else pan.hidden=true;
+
+  save("__last",s);
+}
+
+function fillBox(key,d,gross,win){
+  document.getElementById(key+"-total").textContent=inr(d.total);
+  document.getElementById(key+"-month").textContent=d.total>0?inr(d.total/12)+" a month":"nothing to pay";
+  document.getElementById(key+"-rate").textContent=gross>0?pct(d.total/gross)+" of gross":"";
+  document.getElementById("box-"+key).classList.toggle("win",win);
+  const flags=[];
+  if(d.rebate>0&&!d.rebateRelief) flags.push(["good","Rebate wipes it out"]);
+  if(d.rebateRelief) flags.push(["","Marginal relief"]);
+  if(d.surcharge.rate) flags.push(["bad","Surcharge "+pct(d.surcharge.rate)]);
+  if(d.surcharge.relief>0) flags.push(["","Surcharge relief"]);
+  const box=document.getElementById(key+"-flags");box.innerHTML="";
+  flags.forEach(([cls,txt])=>{const el=document.createElement("span");
+    el.className="flag"+(cls?" "+cls:"");el.textContent=txt;box.appendChild(el);});
+}
+
+function drawSankey(d,r){
+  const svg=document.getElementById("sankey");
+  const H=300,pad=22,nodeW=12,gap=10,G=d.gross;
+  if(G<=0){svg.innerHTML='<text x="20" y="40" class="t-val">Enter your salary to see the flow.</text>';
+    document.getElementById("sankey-desc").textContent="";return;}
+  const k=(H-2*pad-2*gap)/G;
+  const shield=d.exemptions+d.std+d.totalDeductions, taxed=Math.max(0,d.taxable);
+  const tax=d.total, keep=G-tax;
+  const xA=96,xB=350,xC=596;
+  const A={x:xA,y:pad,h:G*k};
+  const bShield={x:xB,y:pad,h:shield*k};
+  const bTax={x:xB,y:pad+shield*k+gap,h:taxed*k};
+  const cKeep={x:xC,y:pad,h:keep*k};
+  const cTax={x:xC,y:pad+keep*k+gap,h:tax*k};
+  const ribbon=(x0,y0,h0,x1,y1,h1,cls)=>{const mx=(x0+x1)/2;
+    return '<path class="link '+cls+'" fill="'+(cls==="tax"?"#2b4c8c":"#7fb8a3")+'" d="M'+x0+','+y0
+      +' C'+mx+','+y0+' '+mx+','+y1+' '+x1+','+y1+' L'+x1+','+(y1+h1)
+      +' C'+mx+','+(y1+h1)+' '+mx+','+(y0+h0)+' '+x0+','+(y0+h0)+' Z"/>';};
+  const rect=(n,f)=>'<rect x="'+n.x+'" y="'+n.y+'" width="'+nodeW+'" height="'+Math.max(1,n.h)+'" rx="2" fill="'+f+'"/>';
+  const lab=(x,y,t,v,a)=>'<text class="t-lab" x="'+x+'" y="'+y+'" text-anchor="'+a+'">'+t
+      +'</text><text class="t-val" x="'+x+'" y="'+(y+14)+'" text-anchor="'+a+'">'+v+'</text>';
+  let h="";
+  h+=ribbon(A.x+nodeW,A.y,shield*k,bShield.x,bShield.y,bShield.h,"keep");
+  h+=ribbon(A.x+nodeW,A.y+shield*k,taxed*k,bTax.x,bTax.y,bTax.h,"keep");
+  h+=ribbon(bShield.x+nodeW,bShield.y,bShield.h,cKeep.x,cKeep.y,shield*k,"keep");
+  h+=ribbon(bTax.x+nodeW,bTax.y,(taxed-tax)*k,cKeep.x,cKeep.y+shield*k,(taxed-tax)*k,"keep");
+  h+=ribbon(bTax.x+nodeW,bTax.y+(taxed-tax)*k,tax*k,cTax.x,cTax.y,cTax.h,"tax");
+  h+=rect(A,"#5a6b84")+rect(bShield,"#7fb8a3")+rect(bTax,"#4c86d6")+rect(cKeep,"#0d7159")+rect(cTax,"#2b4c8c");
+  h+=lab(A.x-10,A.y+14,"Gross income",short(G),"end");
+  h+=lab(bShield.x+nodeW+10,bShield.y+14,"Never taxed",short(shield),"start");
+  h+=lab(bTax.x+nodeW+10,bTax.y+14,"Taxable income",short(taxed),"start");
+  h+=lab(cKeep.x+nodeW+10,cKeep.y+14,"Yours to keep",short(keep),"start");
+  h+=lab(cTax.x+nodeW+10,cTax.y+14,"Tax",short(tax),"start");
+  svg.innerHTML=h;
+  document.getElementById("sankey-desc").textContent=d.label+": "+short(shield)+" of your "+short(G)
+    +" never reaches the tax net"+(d.rebate>0?", and the rebate cancels what is left":"")
+    +". You keep "+pct(keep/G)+" of it.";
+}
+
+function renderLadder(d){
+  document.getElementById("ladder-title").textContent="Slab by slab, "+d.label.toLowerCase();
+  let h="";
+  d.bands.forEach(b=>{
+    if(b.width===0) return;
+    const label=b.to===Infinity?"Above "+short(b.from):(b.from===0?"Up to "+short(b.to):short(b.from)+" – "+short(b.to));
+    const denom=b.to===Infinity?Math.max(b.amount,1):b.width;
+    const share=Math.max(0,Math.min(1,b.amount/denom)),empty=b.amount===0;
+    h+='<div class="band'+(empty?" empty":"")+'"><div class="lab">'+label+'</div>'
+      +'<div class="track"><div class="fill'+(b.rate===0?" zero":"")+'" style="width:'+(share*100).toFixed(1)+'%"></div>'
+      +'<span class="pct">'+pct(b.rate)+'</span></div>'
+      +'<div class="amt">'+(empty?"-":(b.rate===0?"no tax":inr(b.tax)))+'</div></div>';
+  });
+  document.getElementById("ladder").innerHTML=h;
+  document.getElementById("ladder-note").textContent=d.rebate>0
+    ? (d.rebateRelief?"Slab tax is "+inr(d.tax)+", but sitting just past ₹12,00,000 means marginal relief caps it at what you earned above that line."
+       :"Section 87A cancels this out entirely, so nothing is payable.")
+    : "Each band applies only to the slice of income inside it.";
+}
+
+function renderBreakdown(d,r){
+  const row=(l,v,c)=>"<tr"+(c?" class='"+c+"'":"")+"><td>"+l+"</td><td>"+v+"</td></tr>";
+  let h=row("Salary this year",inr(r.salary));
+  if(d.gross-r.salary>0) h+=row("Other income and previous employer",inr(d.gross-r.salary));
+  h+=row("Gross income",inr(d.gross),"sum");
+  if(d.hraExempt>0) h+=row("Less: HRA exemption","−"+inr(d.hraExempt));
+  if(d.bills>0) h+=row("Less: reimbursements against bills","−"+inr(d.bills),"minor");
+  if(d.profTax>0) h+=row("Less: professional tax","−"+inr(d.profTax),"minor");
+  h+=row("Less: standard deduction","−"+inr(d.std));
+  Object.entries(d.deductions||{}).filter(([,v])=>v>0).forEach(([k,v])=>{h+=row("Less: "+k,"−"+inr(v),"minor");});
+  h+=row("Taxable income",inr(d.taxable),"sum");
+  h+=row("Tax on slabs",inr(d.tax));
+  if(d.surcharge.amount>0) h+=row("Surcharge at "+pct(d.surcharge.rate),inr(d.surcharge.amount));
+  if(d.surcharge.relief>0) h+=row("Marginal relief on surcharge","−"+inr(d.surcharge.relief),"minor");
+  if(d.rebate>0) h+=row("Rebate under 87A","−"+inr(d.rebate));
+  h+=row("Cess, 4%",inr(d.cess));
+  h+=row("Tax payable",inr(d.total),"total");
+  document.getElementById("breakdown").innerHTML=h;
+}
+
+function renderLevers(s,r){
+  document.getElementById("nps-pct").textContent=trim(s.npsPct)+"% of basic";
+  const nowSaving=r.thisNoNps.total-r["new"].total, nextSaving=r.projNoNps.total-r.proj.total;
+  document.getElementById("nps-out").innerHTML=s.npsPct===0
+    ? "Ask payroll to route part of your package into NPS instead of salary. Same cost to your employer, less taxable pay."
+    : inr(r.npsAmt)+" a year into NPS. Saves <b>"+inr(nowSaving)+"</b> this year and <b>"+inr(nextSaving)
+      +"</b> next year. Locked until 60, with 60% tax-free at exit.";
+
+  document.getElementById("bonus-amt").textContent=inr(s.bonus);
+  const bo=document.getElementById("bonus-out"), cost=r["new"].total-r.thisNoBonus.total;
+  if(s.bonus===0) bo.textContent="Taxed in the year it is paid, not the year it is earned. Timing is the whole game.";
+  else if(s.bonusTime==="thisyear")
+    bo.innerHTML=cost<=0
+      ? "Costs you nothing - it fits inside the rebate, with <b>"+inr(r.headroom)+"</b> of room to spare."
+      : "Adds <b>"+inr(cost)+"</b> of tax this year, an effective "+pct(cost/s.bonus)+" on the bonus itself.";
+  else bo.textContent="Falls in the next tax year, stacked on twelve full months of salary. The next-year panel prices it.";
+
+  document.getElementById("hike-pct").textContent=s.hike+"%";
+  document.getElementById("hike-out").textContent=s.hike===0
+    ? "Drag to see next year with a raise applied."
+    : "Next year's salary becomes "+short(r.proj.gross)+" gross.";
+}
+
+function renderStrip(s,r){
+  const startIdx=Math.max(0,12-s.months), perMonth=r.tds.perMonth;
+  let h="";
+  for(let i=0;i<12;i++){
+    const on=i>=startIdx, paid=on&&i<startIdx+s.tdsmonths;
+    const val=!on?"-":paid?"cut":(perMonth>0?inr(perMonth):"nil");
+    h+='<div class="mon '+(on?"on":"off")+'"><div class="m">'+MONTHS[i]+'</div><div class="v">'+val+'</div></div>';
+  }
+  document.getElementById("strip").innerHTML=h;
+  document.getElementById("strip-note").textContent=s.months<12
+    ? "Grey months are before you joined this payroll, which is why this year costs less than a full year at the same salary would."
+    : "A full twelve months on payroll.";
+}
+
+function renderProjection(s,r){
+  document.getElementById("proj-tax").textContent=inr(r.proj.total);
+  const rows=[["Gross, twelve months",short(r.proj.gross)],["Taxable",short(r.proj.taxable)],
+    ["Tax per month",inr(r.proj.total/12)],["This year, for contrast",inr(r["new"].total)]];
+  document.getElementById("proj-stats").innerHTML=rows.map(([l,v])=>
+    '<div class="stat"><span>'+l+'</span><b>'+v+'</b></div>').join("");
+  const jump=r.proj.total-r["new"].total;
+  document.getElementById("proj-note").textContent=jump>0
+    ? "You cross the rebate ceiling next year, so roughly "+inr(r.proj.total/12)+" a month starts coming out - "
+      +inr(jump)+" more than this year. Worth expecting rather than discovering."
+    : "Still inside the rebate on these numbers.";
+}
+
+function renderTds(s,r){
+  const t=r.tds, head=document.getElementById("tds-head"), gap=t.remaining;
+  head.textContent=Math.abs(gap)<50?"On track":(gap>0?inr(gap)+" short":inr(-gap)+" over");
+  head.style.color=Math.abs(gap)<50?"var(--gain)":(gap>0?"var(--alert)":"var(--gain)");
+  document.getElementById("tds-stats").innerHTML=[["Liability for the year",inr(t.liability)],
+    ["Deducted so far",inr(t.paid)],["Months of payroll left",String(t.monthsLeft)],
+    ["Needed per remaining month",t.monthsLeft>0?inr(t.perMonth):"-"]]
+    .map(([l,v])=>'<div class="stat"><span>'+l+'</span><b>'+v+'</b></div>').join("");
+  document.getElementById("tds-note").textContent=gap>50
+    ? "Payroll needs to deduct this much more before March, or you settle it yourself at filing."
+    : (gap<-50?"More has been deducted than you owe. The excess comes back as a refund."
+              :"Nothing further due on these numbers.");
+}
+
+function renderBreakeven(r){
+  const be=r.breakeven, head=document.getElementById("be-head");
+  if(!be){
+    head.textContent="Old regime already wins";
+    document.getElementById("be-stats").innerHTML="";
+    document.getElementById("be-note").textContent="Your deductions are large enough that the old regime costs less. Tell payroll before the year closes.";
+    return;
+  }
+  head.textContent=short(be.needed);
+  document.getElementById("be-stats").innerHTML=[["Deductions needed to match",inr(be.needed)],
+    ["You have",inr(be.have)],["Short by",inr(be.gap)]]
+    .map(([l,v])=>'<div class="stat"><span>'+l+'</span><b>'+v+'</b></div>').join("");
+  document.getElementById("be-note").textContent=
+    "Total Chapter VI-A deductions needed, on top of HRA and the standard deduction. Below that, the new regime stays cheaper.";
+}
+
+/* ============ storage ============ */
+function save(name,s){ try{localStorage.setItem(STORE+":"+name,JSON.stringify(s));}catch(e){} }
+function load(name){ try{const v=localStorage.getItem(STORE+":"+name);return v?JSON.parse(v):null;}catch(e){return null;} }
+function listViews(){
+  const out=[];
+  try{ for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);
+    if(k&&k.indexOf(STORE+":")===0&&k!==STORE+":__last") out.push(k.slice(STORE.length+1));
+  } }catch(e){}
+  return out.sort();
+}
+function refreshViews(sel){
+  const el=document.getElementById("view-pick");
+  el.innerHTML='<option value="">Saved views…</option>'
+    +listViews().map(n=>'<option value="'+n+'">'+n+'</option>').join("");
+  if(sel) el.value=sel;
+}
+
+/* ============ export ============ */
+function download(blob,name){
+  const url=URL.createObjectURL(blob), a=document.createElement("a");
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function stamp(){ return new Date().toISOString().slice(0,10); }
+
+function exportHtml(){
+  const s=state();
+  const clone=document.documentElement.cloneNode(true);
+  clone.querySelectorAll("input").forEach(el=>{
+    const live=el.id&&document.getElementById(el.id);
+    if(live) el.setAttribute("value",live.value);
+  });
+  clone.querySelectorAll("select").forEach(el=>{
+    const live=el.id&&document.getElementById(el.id);
+    if(!live) return;
+    Array.prototype.forEach.call(el.options,o=>{
+      if(o.value===live.value) o.setAttribute("selected","selected");
+      else o.removeAttribute("selected");
+    });
+  });
+  const ps=clone.querySelector("#preset");
+  if(ps) ps.textContent="window.__PRESET="+JSON.stringify(Object.assign({},PRESET,s))+";";
+  const modal=clone.querySelector("#export-modal");
+  if(modal) modal.setAttribute("hidden","");
+  download(new Blob(["<!DOCTYPE html>\n"+clone.outerHTML],{type:"text/html"}),"tax-planner-"+stamp()+".html");
+  say("Downloaded.");
+}
+function exportJson(){
+  download(new Blob([JSON.stringify(state(),null,2)],{type:"application/json"}),"tax-planner-"+stamp()+".json");
+  say("Downloaded.");
+}
+function copyLink(){
+  const packed=btoa(unescape(encodeURIComponent(JSON.stringify(state()))));
+  history.replaceState(null,"","#"+packed);
+  const url=location.href.split("#")[0]+"#"+packed;
+  if(navigator.clipboard&&window.isSecureContext)
+    navigator.clipboard.writeText(url).then(()=>say("Link copied."),()=>say("Link is in the address bar."));
+  else say("Link is in the address bar.");
+}
+function openModal(open){
+  const m=document.getElementById("export-modal");
+  m.hidden=!open;
+  if(open) document.getElementById("export-close").focus();
+  else document.getElementById("export").focus();
+}
+
+/* ============ wiring ============ */
+function say(msg){
+  const el=document.getElementById("said");el.textContent=msg;
+  setTimeout(()=>{if(el.textContent===msg)el.textContent="";},3200);
+}
+
+NUMS.concat(["nps","bonus","hike"]).forEach(id=>
+  document.getElementById(id).addEventListener("input",render));
+["pfbasis","state"].forEach(id=>document.getElementById(id).addEventListener("change",render));
+
+document.querySelectorAll("[data-period],[data-city],[data-parents],[data-age],[data-bonustime],[data-payroll]")
+ .forEach(b=>b.addEventListener("click",()=>{
+   const attr=Object.keys(b.dataset)[0];
+   PICKS[attr==="bonustime"?"bonusTime":attr]=b.dataset[attr];
+   document.querySelectorAll("[data-"+attr+"]").forEach(o=>
+     o.setAttribute("aria-pressed",String(o.dataset[attr]===b.dataset[attr])));
+   render();
+ }));
+
+document.querySelectorAll("[data-show]").forEach(b=>b.addEventListener("click",()=>{
+  showing=b.dataset.show;
+  document.querySelectorAll("[data-show]").forEach(o=>
+    o.setAttribute("aria-pressed",String(o.dataset.show===showing)));
+  render();
+}));
+
+document.querySelectorAll(".info").forEach(b=>b.addEventListener("click",()=>{
+  const t=document.getElementById(b.dataset.help);
+  if(!t) return;
+  const open=t.hidden;
+  t.hidden=!open;
+  b.setAttribute("aria-expanded",String(open));
+}));
+
+document.getElementById("reset").addEventListener("click",()=>{
+  NUMS.forEach(id=>document.getElementById(id).value=0);
+  document.getElementById("months").value=12;
+  ["nps","bonus","hike"].forEach(id=>document.getElementById(id).value=0);
+  document.getElementById("pfbasis").value="ceiling";
+  document.getElementById("state").value="0";
+  Object.keys(PICKS).forEach(k=>setPick(k,{period:"monthly",city:"metro",parents:"junior",
+    age:"below60",bonusTime:"thisyear",payroll:"new"}[k]));
+  history.replaceState(null,"",location.pathname+location.search);
+  render();say("Cleared.");
+});
+
+document.getElementById("export").addEventListener("click",()=>openModal(true));
+document.getElementById("export-close").addEventListener("click",()=>openModal(false));
+document.getElementById("export-modal").addEventListener("click",e=>{
+  if(e.target.id==="export-modal") openModal(false);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!document.getElementById("export-modal").hidden) openModal(false);
+});
+document.querySelectorAll("[data-export]").forEach(b=>b.addEventListener("click",()=>{
+  const kind=b.dataset.export;
+  openModal(false);
+  if(kind==="pdf") setTimeout(()=>window.print(),60);
+  else if(kind==="html") exportHtml();
+  else if(kind==="json") exportJson();
+  else if(kind==="link") copyLink();
+}));
+
+document.getElementById("view-save").addEventListener("click",()=>{
+  const name=prompt("Name this view","with bonus");
+  if(!name) return;
+  save(name,state());refreshViews(name);say("Saved.");
+});
+document.getElementById("view-pick").addEventListener("change",e=>{
+  if(!e.target.value) return;
+  apply(load(e.target.value));render();say("Loaded "+e.target.value+".");
+});
+document.getElementById("view-del").addEventListener("click",()=>{
+  const el=document.getElementById("view-pick");
+  if(!el.value) return say("Pick a view first.");
+  try{localStorage.removeItem(STORE+":"+el.value);}catch(e){}
+  refreshViews();say("Deleted.");
+});
+
+(function boot(){
+  apply(PRESET);
+  const saved=load("__last");
+  if(saved) apply(saved);
+  if(location.hash&&location.hash.length>4){
+    try{ apply(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))))); }catch(e){}
+  }
+  refreshViews();
+  render();
+})();
+</script>
+</body>
+</html>
